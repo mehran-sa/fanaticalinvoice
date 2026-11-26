@@ -7,7 +7,7 @@
  * App release. index.html carries the same value in <meta name="sa-app-version">;
  * a mismatch means the browser mixed cached files from two releases.
  */
-export const APP_VERSION = "2.15.5";
+export const APP_VERSION = "2.15.7";
 
 /**
  * Paper sizes a template can print on (capabilities.paper, default "a4").
@@ -125,8 +125,15 @@ export const SECTION_DEFS = [
   ["logo", "Logo"], ["company", "Company details"], ["client", "Client details"],
   ["invoiceDate", "Invoice date"], ["dueDate", "Due date"], ["reference", "Reference / PO"], ["balance", "Balance due"],
   ["notes", "Notes"], ["discount", "Discount"], ["tax", "Tax"], ["shipping", "Shipping"], ["payment", "Payment details"],
-  ["terms", "Terms"], ["footer", "Footer"]
+  ["terms", "Terms"], ["footer", "Footer"], ["totalRow", "Net payable total"]
 ];
+
+/**
+ * Sections only some templates draw: [section key] -> the capability a
+ * template sets to list it under "Show or hide sections". The others are
+ * listed for every template.
+ */
+export const TEMPLATE_SECTIONS = { totalRow: "netPayableRow" };
 
 /**
  * Form controls whose values are persisted and restored verbatim.

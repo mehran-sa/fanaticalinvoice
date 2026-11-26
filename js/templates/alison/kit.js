@@ -79,11 +79,26 @@ export function formatDate(value, pattern) {
 /* ------------------------------------------------------------- money */
 
 /**
- * The invoice currency, formatted as the app does ("€2,891.24"), or with a
- * space after the symbol ("€ 433.53") where an original writes it so.
+ * Takes the thousands separators out of a formatted amount ("€23,114.30" to
+ * "€23114.30"), whatever the locale uses for them. The decimal mark is the
+ * last "." or "," with one or two digits after it.
  */
-export function money(value, { space = false } = {}) {
-  const text = appMoney(value);
+export function ungroup(text) {
+  return String(text).replace(/\d[\d.,\u00a0\u202f'’ ]*\d/, run => {
+    const decimals = /[.,]\d{1,2}$/.exec(run);
+    const whole = decimals ? run.slice(0, -decimals[0].length) : run;
+    return whole.replace(/\D/g, "") + (decimals ? decimals[0] : "");
+  });
+}
+
+/**
+ * The invoice currency, formatted as the app does ("€2,891.24"), optionally
+ * with a space after the symbol ("€ 433.53") and without thousands separators
+ * ("€ 23114.30"), where an original writes it so.
+ */
+export function money(value, { space = false, group = true } = {}) {
+  let text = appMoney(value);
+  if (!group) text = ungroup(text);
   return space ? text.replace(/^(-?)([^\d\s-]+)(?=\d)/, "$1$2 ") : text;
 }
 
@@ -233,7 +248,8 @@ export function alisonTemplate(spec) {
       ...BASE_CAPABILITIES,
       paper: spec.paper || "a4",
       layout: spec.layout,
-      brand: spec.brand
+      brand: spec.brand,
+      ...(spec.capabilities || {})
     }
   };
 }

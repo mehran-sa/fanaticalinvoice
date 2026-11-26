@@ -28,6 +28,7 @@ import { onInvoiceWritten } from "../storage/invoice-storage.js";
 import { EXAMPLE_COMPANY_NAME } from "../print/export-check.js";
 import { invoicePeriod } from "../invoice/periods.js";
 import { serialize } from "../invoice/invoice-data.js";
+import { listedSections } from "./sections.js";
 
 const plural = (n, word) => `${n} ${word}${n === 1 ? "" : "s"}`;
 const setSummary = (id, text) => { const el = $(id); if (el && el.textContent !== text) el.textContent = text; };
@@ -61,7 +62,7 @@ export function updatePanelSummaries() {
   setSummary("sumTemplate", $("template")?.selectedOptions[0]?.textContent || "");
   const shownColumns = state.columns.filter(c => c.visible !== false).length;
   setSummary("sumColumns", `${shownColumns} of ${state.columns.length} shown`);
-  const sections = Object.values(state.sections);
+  const sections = listedSections().map(([key]) => state.sections[key]);
   setSummary("sumSections", `${sections.filter(Boolean).length} of ${sections.length} shown`);
   setSummary("sumLibrary", `${plural(listTemplates().length, "template")}, ${plural(listBrands().length, "brand")}`);
 }

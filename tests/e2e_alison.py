@@ -174,6 +174,52 @@ try:
         page.wait_for_timeout(1200)
         src = page.evaluate("() => document.querySelector('#pCustom img.al-logo')?.src || ''")
         check("an invoice saved with the old cut-off logo opens with the whole one", swapped > 0 and len(src) > 20483 and "AAAAAAAAAAAAAAAA" not in src, f"{swapped} saved copies, logo {len(src)}")
+
+        # John Academy, as in Word's PDF of invoice 2025051203 (one line) and the Q2 2026 file (two lines).
+        page.click("#resetBtn"); page.wait_for_selector("#pickerDialog[open]")
+        page.locator('.academy-tile[data-academy="alison-johnacademy"]').first.click(); page.wait_for_timeout(1000)
+        page.click("#tabbtn-invoice") if page.is_visible("#tabbtn-invoice") else None
+        while page.locator(".itemrow").count() < 1:
+            page.click("#addItemBtn"); page.wait_for_timeout(100)
+        page.locator(".itemrow").nth(0).locator("textarea").fill("Amount Due for Q3 & Q4 of 2024 and Q1 of 2025")
+        page.locator(".itemrow").nth(0).locator("input").last.fill("23114.30")
+        page.wait_for_timeout(500)
+        john = """() => { const page = document.querySelector('#pCustom .al-page'); const P = page.getBoundingClientRect(); const k = 612 / P.width;
+            const find = t => { const w = document.createTreeWalker(page, NodeFilter.SHOW_TEXT);
+              for (let n; (n = w.nextNode());) if (n.textContent.trim() === t) { const r = document.createRange(); r.selectNodeContents(n); const q = r.getBoundingClientRect();
+                return { x: (q.left - P.left) * k, y: (q.top - P.top) * k }; } return null; };
+            const table = page.querySelector('table').getBoundingClientRect();
+            return { text: page.textContent, billTo: find('Bill To:'), street: find('H62 AV62'), country: find('Ireland'), notes: find('Notes:'), tableBottom: (table.bottom - P.top) * k }; }"""
+        j = page.evaluate(john)
+        check("John Academy with one line: no total row (it would repeat the line), amounts as '€ 23114.30' (no thousands separator, as in the sample)",
+              "Total remaining payable amount" not in j["text"] and j["text"].count("€ 23114.30") == 2 and "23,114" not in j["text"], j["text"][-400:])
+        check("the country is set apart, in line with Bill To, as Word has it",
+              j["country"] and abs(j["country"]["x"] - j["billTo"]["x"]) < 0.3 and j["country"]["y"] - j["street"]["y"] > 15, str(j))
+        check("Notes sits where it does on the original (one line)", abs(j["notes"]["y"] - 395.6) < 0.6, str(j["notes"]))
+        page.click("#addItemBtn"); page.wait_for_timeout(100)
+        page.locator(".itemrow").nth(1).locator("textarea").fill("Q2-2026 Earnings")
+        page.locator(".itemrow").nth(1).locator("input").last.fill("4102.87")
+        page.wait_for_timeout(500)
+        j = page.evaluate(john)
+        check("with more lines it ends in 'Total remaining payable amount', and Notes moves down below the table",
+              "Total remaining payable amount" in j["text"] and j["notes"]["y"] > j["tableBottom"] + 30, str(j["notes"]) + " " + str(j["tableBottom"]))
+
+        # The net payable row is optional: Design > Show or hide sections > Net payable total.
+        page.click("#tabbtn-design")
+        page.evaluate("() => { document.getElementById('panel-sections').open = true; }")
+        switch = page.locator('.switch:has([data-section-toggle="totalRow"])')
+        check("John Academy lists a Net payable total switch, on by default", switch.count() == 1 and page.is_checked('[data-section-toggle="totalRow"]'))
+        switch.scroll_into_view_if_needed(); switch.click(); page.wait_for_timeout(400)
+        j = page.evaluate(john)
+        check("switching it off removes 'Total remaining payable amount'; Balance Due still shows the total",
+              "Total remaining payable amount" not in j["text"] and "€ 27217.17" in j["text"], j["text"][-300:])
+        page.reload(); page.wait_for_timeout(1200)
+        check("and it stays off when the invoice is opened again", "Total remaining payable amount" not in page.evaluate(john)["text"])
+        page.click("#tabbtn-design")
+        page.select_option("#template", "alison-janets"); page.wait_for_timeout(500)
+        listed = page.eval_on_selector_all("#sectionToggles [data-section-toggle]", "s => s.map(x => x.dataset.sectionToggle)")
+        check("templates without such a row do not list the switch, and the count leaves it out",
+              "totalRow" not in listed and page.text_content("#sumSections").endswith(f"of {len(listed)} shown"), page.text_content("#sumSections"))
         browser.close()
 finally:
     server.terminate()
