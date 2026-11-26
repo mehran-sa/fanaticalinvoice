@@ -5,15 +5,16 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>SA Invoice Generator</title>
 <meta name="application-name" content="SA Invoice Generator">
-<meta name="sa-app-version" content="2.15.7">
+<meta name="sa-app-version" content="2.15.8">
 <meta name="description" content="SA Invoice Generator: create, print and export invoices in your browser. Data stays on this device, or syncs to your own Google Drive if you sign in.">
 <!-- Policy: scripts, styles, fonts and images load from this app or from
      embedded data. The only outside connections allowed are Google sign-in
      (accounts.google.com/gsi) and the Google Drive API (www.googleapis.com),
      used only for Google Drive sync, which is off unless a client ID is set
      in js/config.js and the user signs in. Excel import uses the bundled
-     js/vendor copy. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://accounts.google.com/gsi/client; style-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/style; img-src 'self' data: blob:; font-src 'self'; connect-src https://www.googleapis.com https://accounts.google.com/gsi/; frame-src https://accounts.google.com/gsi/; object-src 'none'; base-uri 'self'; form-action 'none'">
+     js/vendor copy. 'self' in connect-src lets js/boot-guard.js fetch the
+     app's own scripts again after an update (nothing leaves this site). -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://accounts.google.com/gsi/client; style-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/style; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://www.googleapis.com https://accounts.google.com/gsi/; frame-src https://accounts.google.com/gsi/; object-src 'none'; base-uri 'self'; form-action 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <link rel="icon" type="image/svg+xml" href="assets/icons/favicon.svg">
 <link rel="alternate icon" type="image/png" sizes="32x32" href="assets/icons/favicon-32.png">
@@ -158,10 +159,10 @@
      whose buttons do nothing. -->
 <div class="boot-error" id="bootError" role="alert">
   <strong>SA Invoice Generator could not start.</strong>
+  If you have just updated the app, reload with Ctrl+Shift+R (Cmd+Shift+R on a Mac).
   If you opened <code>index.html</code> directly from disk, open <code>SA-Invoice-Generator.html</code> instead,
   or run <code>python3 serve.py</code> in this folder.
-  If you have just updated the app, reload with Ctrl+Shift+R (Cmd+Shift+R on a Mac).
-  See README.md for details.
+  <p class="boot-error-detail" id="bootErrorDetail" hidden></p>
 </div>
 
 <!-- The master password. Nothing else in the app starts until it is entered
@@ -768,6 +769,7 @@
 </dialog>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
+<script src="js/boot-guard.js"></script>
 <script type="module" src="js/app.js"></script>
 </body>
 </html>

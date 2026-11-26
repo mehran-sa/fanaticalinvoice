@@ -288,9 +288,9 @@ try:
               "older version" not in (page.text_content("#toast") or ""))
         csp = page.get_attribute('meta[http-equiv="Content-Security-Policy"]', "content") or ""
         connect = re.search(r"connect-src ([^;]*)", csp)
-        check("content security policy blocks outbound connections (only Google Drive sync is allowed)",
+        check("content security policy blocks outbound connections (only Google Drive sync, and the app's own files for the start-up repair)",
               connect is not None and set(connect.group(1).split()) <= (
-                  {"'none'"} if SINGLE else {"https://www.googleapis.com", "https://accounts.google.com/gsi/"}))
+                  {"'none'"} if SINGLE else {"'self'", "https://www.googleapis.com", "https://accounts.google.com/gsi/"}))
         check("Google Drive sync is off until a client ID is configured (Settings says so)",
               page.is_hidden("#cloudChip") and page.is_hidden("#cloudSignInBtn") and "not set up" in page.text_content("#cloudNotConfigured"))
         inv, due = page.input_value("#invoiceDate"), page.input_value("#dueDate")
@@ -772,7 +772,7 @@ try:
         page.click("#zoomIn"); page.click("#showEdit"); page.set_viewport_size({"width": 1400, "height": 900}); page.wait_for_timeout(150)
         go(page, "settings")
         check("Settings says where invoices are kept", "Saved only in this browser" in page.text_content("#privacyNoticeText")
-              and "2.15.7" in page.text_content("#appVersionText"))
+              and "2.15.8" in page.text_content("#appVersionText"))
         go(page, "editor")
         page.evaluate("() => localStorage.removeItem('invoiceStudio.lastBackupAt')"); page.reload(); page.wait_for_timeout(400)
         page.click("#backupLaterBtn"); page.reload(); page.wait_for_timeout(400)

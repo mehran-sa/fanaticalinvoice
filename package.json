@@ -1,6 +1,6 @@
 {
   "name": "sa-invoice-generator",
-  "version": "2.15.7",
+  "version": "2.15.8",
   "private": true,
   "description": "SA Invoice Generator: browser-based invoice editor that keeps all data on this device.",
   "type": "module",
@@ -9,7 +9,7 @@
     "build": "node tools/update-preloads.mjs && node tools/build-single-file.mjs",
     "vault": "node tools/vault.mjs",
     "test": "node --test tests/unit.test.mjs tests/storage.test.mjs tests/cloud-sync.test.mjs tests/preload.test.mjs tests/quarters.test.mjs tests/vault.test.mjs",
-    "test:e2e": "python3 tests/e2e_workflows.py && python3 tests/e2e_long_invoice.py && python3 tests/e2e_drive_sync.py && python3 tests/e2e_alison.py && python3 tests/e2e_ux.py"
+    "test:e2e": "python3 tests/e2e_workflows.py && python3 tests/e2e_long_invoice.py && python3 tests/e2e_drive_sync.py && python3 tests/e2e_alison.py && python3 tests/e2e_ux.py && python3 tests/e2e_boot.py"
   },
   "devDependencies": {
     "esbuild": "0.28.2"

@@ -96,6 +96,11 @@ async function main() {
   html = html.replace('href="assets/icons/favicon-32.png"', `href="${await dataUri(path.join(ROOT, "assets/icons/favicon-32.png"))}"`);
 
   // 5. Scripts and the matching policy.
+  // The start-up guard repairs a cache that mixes versions of the separate
+  // files (js/boot-guard.js); one file cannot mix versions, so it is left out.
+  const guardTag = '<script src="js/boot-guard.js"></script>\n';
+  if (!html.includes(guardTag)) throw Error("index.html start-up guard script not found");
+  html = html.replace(guardTag, "");
   const scriptTag = '<script type="module" src="js/app.js"></script>';
   if (!html.includes(scriptTag)) throw Error("index.html entry script not found");
   html = html.replace(scriptTag, () => `<script>${workerJs}</script>\n<script>${appJs}</script>`);
